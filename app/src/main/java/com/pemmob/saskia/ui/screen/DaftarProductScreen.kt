@@ -1,6 +1,5 @@
 package com.pemmob.saskia.ui.screen
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,6 +11,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,14 +20,15 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.pemmob.saskia.R
-import com.pemmob.saskia.data.dummy.DummyData
 import com.pemmob.saskia.data.model.Category
 import com.pemmob.saskia.data.model.Product
-
+import com.pemmob.saskia.ui.viewmodel.ProductUiState
+import com.pemmob.saskia.ui.viewmodel.ProductViewModel
+import com.pemmob.saskia.util.JualanConstants.BASE_URL
 
 @Composable
 fun ProductItemCard(
@@ -45,42 +46,32 @@ fun ProductItemCard(
             defaultElevation = 4.dp
         ),
         colors = CardDefaults.cardColors(
-            containerColor =
-                MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surface
         )
     ) {
         Column(
             modifier = Modifier.padding(12.dp)
         ) {
-
-            val imageRes =
-                if (product.img == "dummy_product") {
-                    R.drawable.dummy_product
-                } else {
-                    R.drawable.dummy_product
-                }
-
+            val imageModel: Any = if (product.img == "dummy_product") {
+                R.drawable.dummy_product
+            } else {
+                BASE_URL + "img/${product.img}"
+            }
             Box(
                 modifier = Modifier.fillMaxWidth()
             ) {
-
-                Image(
-                    painter = painterResource(
-                        id = imageRes
-                    ),
+                AsyncImage(
+                    model = imageModel,
                     contentDescription = product.name,
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(
-                            RoundedCornerShape(8.dp)
-                        )
+                        .clip(RoundedCornerShape(8.dp))
                         .background(Color.White),
                     contentScale = ContentScale.Fit
                 )
 
                 if (product.category != null) {
-
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
@@ -89,23 +80,13 @@ fun ProductItemCard(
                                 RoundedCornerShape(4.dp)
                             )
                             .background(
-                                MaterialTheme
-                                    .colorScheme
-                                    .secondary
+                                MaterialTheme.colorScheme.secondary
                             )
                     ) {
-
                         Text(
-                            text =
-                                product.category.name,
-                            style =
-                                MaterialTheme
-                                    .typography
-                                    .labelSmall,
-                            color =
-                                MaterialTheme
-                                    .colorScheme
-                                    .onSecondary,
+                            text = product.category.name,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondary,
                             modifier = Modifier.padding(
                                 horizontal = 6.dp,
                                 vertical = 2.dp
@@ -121,13 +102,10 @@ fun ProductItemCard(
 
             Text(
                 text = product.name,
-                style =
-                    MaterialTheme.typography
-                        .titleMedium,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
-                overflow =
-                    TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis
             )
 
             Spacer(
@@ -136,16 +114,12 @@ fun ProductItemCard(
 
             Text(
                 text = "Rp ${product.price}",
-                style =
-                    MaterialTheme.typography
-                        .bodyMedium,
-                color =
-                    MaterialTheme.colorScheme.primary
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }
 }
-
 
 @Composable
 fun CategoryItem(
@@ -153,21 +127,18 @@ fun CategoryItem(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-
     val containerColor =
         if (isSelected) {
             MaterialTheme.colorScheme.primary
         } else {
-            MaterialTheme.colorScheme
-                .surfaceVariant
+            MaterialTheme.colorScheme.surfaceVariant
         }
 
     val contentColor =
         if (isSelected) {
             MaterialTheme.colorScheme.onPrimary
         } else {
-            MaterialTheme.colorScheme
-                .onSurfaceVariant
+            MaterialTheme.colorScheme.onSurfaceVariant
         }
 
     Card(
@@ -179,7 +150,6 @@ fun CategoryItem(
             contentColor = contentColor
         )
     ) {
-
         Text(
             text = category.name,
             modifier = Modifier.padding(
@@ -191,35 +161,19 @@ fun CategoryItem(
     }
 }
 
-
+/*
 @Preview(showBackground = true)
 @Composable
 fun PreviewProduct() {
-
-    ProductItemCard(
-        product = DummyData.products[0],
-        onClick = {}
-    )
+    // Commented out because DummyData was deleted
 }
-
 
 @Preview(showBackground = true)
 @Composable
 fun PreviewCategory() {
-
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-
-        CategoryItem(
-            category = DummyData.categories[0],
-            isSelected = true,
-            onClick = {}
-        )
-    }
+    // Commented out because DummyData was deleted
 }
-
+*/
 
 /*
  * STATEFUL
@@ -227,79 +181,73 @@ fun PreviewCategory() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DaftarProductScreen(
-    navController: NavController
+    navController: NavController? = null,
+    viewModel: ProductViewModel
 ) {
+    var selectedCategoryId by rememberSaveable { mutableStateOf<Int?>(null) }
+    val uiState by viewModel.uiState.collectAsState()
 
-    var selectedCategoryId by remember {
-        mutableStateOf(
-            DummyData.categories
-                .firstOrNull()
-                ?.id
-        )
-    }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
 
-    var searchQuery by remember {
-        mutableStateOf("")
-    }
-
-    val filteredProducts =
-        DummyData.products.filter { product ->
-
-            val categoryMatch =
-                selectedCategoryId == null ||
-                        product.category_id ==
-                        selectedCategoryId
-
-            val searchMatch =
-                searchQuery.isBlank() ||
-                        product.name.contains(
-                            searchQuery,
-                            ignoreCase = true
-                        )
-
-            categoryMatch && searchMatch
+    when (val state = uiState) {
+        is ProductUiState.Loading -> {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
         }
 
-    StatelessDaftarProduct(
+        is ProductUiState.Error -> {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Error: ${state.message}", color = MaterialTheme.colorScheme.error)
+            }
+        }
 
-        categories =
-            DummyData.categories,
+        is ProductUiState.Success -> {
+            if (selectedCategoryId == null && state.categories.isNotEmpty()) {
+                selectedCategoryId = state.categories.first().id
+            }
 
-        selectedCategoryId =
-            selectedCategoryId,
+            val filteredByCategory = if (selectedCategoryId != null) {
+                state.products.filter { it.category_id == selectedCategoryId }
+            } else {
+                state.products
+            }
 
-        onCategorySelected = {
-            selectedCategoryId = it
-        },
+            val filteredProducts = if (searchQuery.isBlank()) {
+                filteredByCategory
+            } else {
+                filteredByCategory.filter {
+                    it.name.contains(searchQuery, ignoreCase = true)
+                }
+            }
 
-        searchQuery =
-            searchQuery,
-
-        onSearchQueryChange = {
-            searchQuery = it
-        },
-
-        isLoading = false,
-
-        products =
-            filteredProducts,
-
-        onProductClick = { product ->
-
-            navController.navigate(
-                "detail/${product.id}"
-            )
-        },
-
-        onContactUsClick = {
-
-            navController.navigate(
-                "hubungi_kami"
+            StatelessDaftarProduct(
+                categories = state.categories,
+                selectedCategoryId = selectedCategoryId,
+                onCategorySelected = { selectedCategoryId = it },
+                searchQuery = searchQuery,
+                onSearchQueryChange = { searchQuery = it },
+                isLoading = false,
+                products = filteredProducts,
+                onProductClick = { product ->
+                    navController?.navigate("detail/${product.id}")
+                },
+                onContactUsClick = {
+                    navController?.navigate("hubungi_kami")
+                }
             )
         }
-    )
+    }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DaftarProdukScreen(
+    navController: NavController? = null,
+    viewModel: ProductViewModel
+) {
+    DaftarProductScreen(navController = navController, viewModel = viewModel)
+}
 
 /*
  * STATELESS
@@ -317,36 +265,28 @@ fun StatelessDaftarProduct(
     onProductClick: (Product) -> Unit,
     onContactUsClick: () -> Unit
 ) {
-
     var menuExpanded by remember {
         mutableStateOf(false)
     }
 
     Scaffold(
-
         topBar = {
-
             TopAppBar(
-
                 title = {
                     Text(
                         text = "Daftar Produk UMKM"
                     )
                 },
-
                 actions = {
-
                     // KERANJANG
                     IconButton(
                         onClick = {}
                     ) {
-
                         Icon(
                             painter = painterResource(
                                 id = R.drawable.cart_icon
                             ),
-                            contentDescription =
-                                "Cart"
+                            contentDescription = "Cart"
                         )
                     }
 
@@ -356,254 +296,138 @@ fun StatelessDaftarProduct(
                             menuExpanded = true
                         }
                     ) {
-
                         Text(
                             text = "⋮",
-                            style =
-                                MaterialTheme
-                                    .typography
-                                    .headlineSmall,
-                            color =
-                                MaterialTheme
-                                    .colorScheme
-                                    .onPrimary
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                     }
 
                     // MENU
                     DropdownMenu(
-
-                        expanded =
-                            menuExpanded,
-
+                        expanded = menuExpanded,
                         onDismissRequest = {
                             menuExpanded = false
                         }
-
                     ) {
-
                         DropdownMenuItem(
-
                             text = {
-                                Text(
-                                    "Hubungi Kami"
-                                )
+                                Text("Hubungi Kami")
                             },
-
                             onClick = {
-
                                 menuExpanded = false
-
                                 onContactUsClick()
                             }
                         )
                     }
                 },
-
-                colors =
-                    TopAppBarDefaults
-                        .topAppBarColors(
-
-                            containerColor =
-                                MaterialTheme
-                                    .colorScheme
-                                    .primary,
-
-                            titleContentColor =
-                                MaterialTheme
-                                    .colorScheme
-                                    .onPrimary,
-
-                            actionIconContentColor =
-                                MaterialTheme
-                                    .colorScheme
-                                    .onPrimary
-                        )
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                )
             )
         }
-
     ) { paddingValues ->
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-
             // SEARCH
-
             OutlinedTextField(
-
-                value =
-                    searchQuery,
-
-                onValueChange =
-                    onSearchQueryChange,
-
+                value = searchQuery,
+                onValueChange = onSearchQueryChange,
                 label = {
                     Text("Cari produk...")
                 },
-
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
                         horizontal = 16.dp,
                         vertical = 8.dp
                     ),
-
                 singleLine = true
             )
 
-
             // KATEGORI
-
             Text(
                 text = "Kategori Produk",
-
-                style =
-                    MaterialTheme.typography
-                        .titleLarge,
-
-                modifier = Modifier.padding(
-                    16.dp
-                )
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(16.dp)
             )
 
             LazyRow(
-
-                contentPadding =
-                    PaddingValues(
-                        horizontal = 16.dp
-                    ),
-
-                horizontalArrangement =
-                    Arrangement.spacedBy(8.dp)
-
+                contentPadding = PaddingValues(
+                    horizontal = 16.dp
+                ),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-
                 items(
                     items = categories
                 ) { category ->
-
                     CategoryItem(
-
-                        category =
-                            category,
-
-                        isSelected =
-                            category.id ==
-                                    selectedCategoryId,
-
+                        category = category,
+                        isSelected = category.id == selectedCategoryId,
                         onClick = {
-
-                            onCategorySelected(
-                                category.id
-                            )
+                            onCategorySelected(category.id)
                         }
                     )
                 }
             }
 
-
             Spacer(
                 modifier = Modifier.height(16.dp)
             )
 
-
             // DAFTAR PRODUK
-
             Text(
                 text = "Daftar Produk",
-
-                style =
-                    MaterialTheme.typography
-                        .titleLarge,
-
+                style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(
                     horizontal = 16.dp,
                     vertical = 8.dp
                 )
             )
 
-
             if (isLoading) {
-
                 Box(
-                    modifier =
-                        Modifier.fillMaxSize(),
-
-                    contentAlignment =
-                        Alignment.Center
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
                 ) {
-
                     Column(
-                        horizontalAlignment =
-                            Alignment.CenterHorizontally
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-
                         CircularProgressIndicator()
-
                         Spacer(
-                            modifier =
-                                Modifier.height(8.dp)
+                            modifier = Modifier.height(8.dp)
                         )
-
-                        Text(
-                            "Mencari data..."
-                        )
+                        Text("Mencari data...")
                     }
                 }
-
             } else {
-
                 if (products.isEmpty()) {
-
                     Box(
-                        modifier =
-                            Modifier.fillMaxSize(),
-
-                        contentAlignment =
-                            Alignment.Center
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-
-                        Text(
-                            "Produk tidak ditemukan."
-                        )
+                        Text("Produk tidak ditemukan.")
                     }
-
                 } else {
-
                     LazyVerticalGrid(
-
-                        columns =
-                            GridCells.Fixed(2),
-
-                        contentPadding =
-                            PaddingValues(16.dp),
-
-                        horizontalArrangement =
-                            Arrangement.spacedBy(16.dp),
-
-                        verticalArrangement =
-                            Arrangement.spacedBy(16.dp),
-
-                        modifier =
-                            Modifier.fillMaxSize()
-
+                        columns = GridCells.Fixed(2),
+                        contentPadding = PaddingValues(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.fillMaxSize()
                     ) {
-
                         items(
                             items = products
                         ) { product ->
-
                             ProductItemCard(
                                 product = product
                             ) {
-
-                                // BUKA DETAIL PRODUK
-                                onProductClick(
-                                    product
-                                )
+                                onProductClick(product)
                             }
                         }
                     }

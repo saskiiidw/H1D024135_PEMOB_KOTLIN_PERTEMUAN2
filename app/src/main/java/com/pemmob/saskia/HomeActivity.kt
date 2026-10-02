@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,6 +14,7 @@ import com.pemmob.saskia.ui.screen.DaftarProductScreen
 import com.pemmob.saskia.ui.screen.DetailProductScreen
 import com.pemmob.saskia.ui.screen.HubungiKamiScreen
 import com.pemmob.saskia.ui.theme.JualanTheme
+import com.pemmob.saskia.ui.viewmodel.ProductViewModel
 
 class HomeActivity : ComponentActivity() {
 
@@ -27,8 +29,8 @@ class HomeActivity : ComponentActivity() {
 
             JualanTheme {
 
-                val navController =
-                    rememberNavController()
+                val navController = rememberNavController()
+                val productViewModel: ProductViewModel = viewModel()
 
                 NavHost(
                     navController = navController,
@@ -41,7 +43,8 @@ class HomeActivity : ComponentActivity() {
                     ) {
 
                         DaftarProductScreen(
-                            navController = navController
+                            navController = navController,
+                            viewModel = productViewModel
                         )
                     }
 
@@ -64,7 +67,8 @@ class HomeActivity : ComponentActivity() {
 
                         DetailProductScreen(
                             productId = productId,
-                            navController = navController
+                            navController = navController,
+                            viewModel = productViewModel
                         )
                     }
 

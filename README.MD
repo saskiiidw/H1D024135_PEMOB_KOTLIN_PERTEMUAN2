@@ -30,3 +30,8 @@ Jualan adalah aplikasi sederhana yang dibuat menggunakan Kotlin dan Jetpack Comp
 ![Pertemuan 4](img7.jpeg)
 
 ![Pertemuan 4](img8.jpeg)
+
+### Pertemuan 5
+![Pertemuan 5](img9.jpeg)
+
+![Pertemuan 5](img10.jpeg)
